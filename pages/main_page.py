@@ -2,6 +2,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as ec
 
+from data.links import BASE_URL
 from locators.locators_main_page import (
     LABEL_IMPORTANT_QUESTION,
     ORDER_BUTTON_TOP,
@@ -15,6 +16,21 @@ from pages.base_page import BasePage
 
 class MainPageScooter(BasePage):
     """Page object главной страницы сервиса аренды самокатов."""
+
+    def open(self):
+        """Открывает главную страницу и ожидает её полной загрузки."""
+        self.open_page(BASE_URL)
+        self.wait_for_url(BASE_URL)
+
+    def wait_for_main_page(self):
+        """Ожидает загрузки главной страницы (URL равен BASE_URL)."""
+        self.wait_for_url(BASE_URL)
+
+    def set_user_agent(self, user_agent):
+        """Устанавливает User-Agent через Chrome DevTools Protocol для обхода проверок браузера."""
+        self.driver.execute_cdp_cmd('Network.setUserAgentOverride', {
+            'userAgent': user_agent
+        })
 
     def scroll_to_faq_block(self):
         """Прокручивает страницу к заголовку блока «Вопросы о важном»."""

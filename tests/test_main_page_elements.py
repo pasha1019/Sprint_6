@@ -1,9 +1,6 @@
 import allure
 import pytest
 
-from selenium.webdriver.support import expected_conditions as ec
-from selenium.webdriver.support.wait import WebDriverWait
-from data.links import BASE_URL
 from data.static import FAQ_ANSWERS
 from pages.main_page import MainPageScooter
 
@@ -16,11 +13,9 @@ class TestQuestions:
     @pytest.mark.parametrize("index,expected_text", FAQ_ANSWERS.items())
     def test_faq_answer(self, driver, index, expected_text):
         """Параметризованный тест: открыть главную, принять cookies, кликнуть на вопрос, проверить ответ."""
-        wait = WebDriverWait(driver, 20)
-        driver.get(BASE_URL)
-        wait.until(ec.url_to_be(BASE_URL))
         page = MainPageScooter(driver)
-        with allure.step('Принять cookies'):
+        with allure.step('Открыть главную страницу и принять cookies'):
+            page.open()
             page.accept_cookies()
         with allure.step(f'Кликнуть на вопрос {index} и проверить ответ'):
             actual_text = page.click_question_by_index(index)

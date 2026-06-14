@@ -22,6 +22,10 @@ from pages.base_page import BasePage
 class OrderPage(BasePage):
     """Page object страницы оформления заказа самоката."""
 
+    def wait_for_order_page(self):
+        """Ожидает загрузки страницы заказа (URL содержит 'order')."""
+        self.wait_for_url_contains('order')
+
     def _wait_for_overlay_to_disappear(self):
         """Ожидает исчезновения фонового оверлея, если он перекрывает элементы формы."""
         try:

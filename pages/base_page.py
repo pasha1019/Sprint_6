@@ -48,6 +48,30 @@ class BasePage:
         element.clear()
         element.send_keys(value)
 
+    def open_page(self, url):
+        """Открывает указанный URL в браузере."""
+        self.driver.get(url)
+
+    def get_current_url(self):
+        """Возвращает текущий URL страницы."""
+        return self.driver.current_url
+
+    def switch_to_window(self, handle):
+        """Переключает фокус на указанное окно по его handle."""
+        self.driver.switch_to.window(handle)
+
+    def close_window(self):
+        """Закрывает текущее окно браузера."""
+        self.driver.close()
+
+    def wait_for_url(self, url, timeout=10):
+        """Ожидает, когда текущий URL станет равен указанному."""
+        WebDriverWait(self.driver, timeout).until(ec.url_to_be(url))
+
+    def wait_for_url_contains(self, text, timeout=10):
+        """Ожидает, когда текущий URL начнёт содержать указанный текст."""
+        WebDriverWait(self.driver, timeout).until(ec.url_contains(text))
+
     def accept_cookies(self, timeout=5):
         """Нажимает кнопку «да все привыкли» для принятия cookies, если баннер виден."""
         try:

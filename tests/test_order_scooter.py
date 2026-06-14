@@ -1,8 +1,6 @@
 import allure
 import pytest
 
-from selenium.webdriver.support import expected_conditions as ec
-from selenium.webdriver.support.wait import WebDriverWait
 from data.links import BASE_URL, YA_URL
 from data.static import ORDER_PARAMS
 from pages.main_page import MainPageScooter
@@ -21,16 +19,12 @@ class TestOrderScooter:
         """Параметризованный тест: заказ через топ/низ → форма → подтверждение → логотипы."""
         main_page = MainPageScooter(driver)
         order_page = OrderPage(driver)
-        wait = WebDriverWait(driver, 20)
 
         with allure.step('Установить User-Agent (Firefox) для обхода проверки браузера'):
-            driver.execute_cdp_cmd('Network.setUserAgentOverride', {
-                'userAgent': 'Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0'
-            })
+            main_page.set_user_agent('Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0')
 
         with allure.step('Открыть главную страницу'):
-            driver.get(BASE_URL)
-            wait.until(ec.url_to_be(BASE_URL))
+            main_page.open()
 
         with allure.step('Принять cookies'):
             main_page.accept_cookies()
@@ -42,7 +36,7 @@ class TestOrderScooter:
                 main_page.click_order_button_bottom()
 
         with allure.step('Дождаться загрузки страницы заказа'):
-            wait.until(ec.url_contains('order'))
+            order_page.wait_for_order_page()
 
         with allure.step('Принять cookies на странице заказа'):
             main_page.accept_cookies()
@@ -81,19 +75,19 @@ class TestOrderScooter:
 
         with allure.step('Нажать на логотип «Самоката» и проверить переход на главную страницу'):
             main_page.click_scooter_logo()
-            wait.until(ec.url_to_be(BASE_URL))
-            assert driver.current_url == BASE_URL, (
+            main_page.wait_for_main_page()
+            assert main_page.get_current_url() == BASE_URL, (
                 f'После клика по логотипу Самоката ожидался URL {BASE_URL}, '
-                f'получен: {driver.current_url}'
+                f'получен: {main_page.get_current_url()}'
             )
 
         with allure.step('Нажать на логотип Яндекса и проверить открытие ya.ru в новом окне'):
             main_window, new_window = main_page.click_yandex_logo()
-            driver.switch_to.window(new_window)
-            wait.until(ec.url_contains('ya.ru'))
-            assert YA_URL in driver.current_url, (
+            main_page.switch_to_window(new_window)
+            main_page.wait_for_url_contains('ya.ru')
+            assert YA_URL in main_page.get_current_url(), (
                 f'После клика по логотипу Яндекса ожидался URL {YA_URL}, '
-                f'получен: {driver.current_url}'
+                f'получен: {main_page.get_current_url()}'
             )
-            driver.close()
-            driver.switch_to.window(main_window)
+            main_page.close_window()
+            main_page.switch_to_window(main_window)
