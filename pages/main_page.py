@@ -1,7 +1,6 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as ec
-from selenium.common.exceptions import TimeoutException
 
 from locators.locators_main_page import (
     LABEL_IMPORTANT_QUESTION,
@@ -9,80 +8,56 @@ from locators.locators_main_page import (
     ORDER_BUTTON_BOTTOM,
     SCOOTER_LOGO,
     YANDEX_LOGO,
-    COOKIE_CONSENT_BUTTON,
     FAQ_LIST_QUESTIONS,
 )
+from pages.base_page import BasePage
 
 
-class MainPageScooter:
-
-    def __init__(self, driver):
-        self.driver = driver
-
-    def accept_cookies(self):
-        try:
-            button = WebDriverWait(self.driver, 5).until(
-                ec.element_to_be_clickable(COOKIE_CONSENT_BUTTON)
-            )
-            button.click()
-            WebDriverWait(self.driver, 3).until(
-                ec.invisibility_of_element_located(COOKIE_CONSENT_BUTTON)
-            )
-        except TimeoutException:
-            pass
-
-    @staticmethod
-    def _scroll_to_center(driver, element):
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+class MainPageScooter(BasePage):
+    """Page object главной страницы сервиса аренды самокатов."""
 
     def scroll_to_faq_block(self):
-        faq_label = WebDriverWait(self.driver, 10).until(
-            ec.visibility_of_element_located(LABEL_IMPORTANT_QUESTION)
-        )
-        self._scroll_to_center(self.driver, faq_label)
+        """Прокручивает страницу к заголовку блока «Вопросы о важном»."""
+        faq_label = self._find_visible(LABEL_IMPORTANT_QUESTION)
+        self._scroll_to_center(faq_label)
 
     def find_list_questions(self):
+        """Прокручивает к FAQ и возвращает список всех элементов-аккордеонов с вопросами."""
         self.scroll_to_faq_block()
         return WebDriverWait(self.driver, 10).until(
             ec.visibility_of_all_elements_located(FAQ_LIST_QUESTIONS)
         )
 
     def click_on_question(self, element):
-        self._scroll_to_center(self.driver, element)
+        """Кликает на переданный элемент вопроса и возвращает текст видимого ответа."""
+        self._scroll_to_center(element)
         element.click()
         answer = element.find_element(By.XPATH, "./following-sibling::div[contains(@class, 'accordion__panel')]")
         return WebDriverWait(self.driver, 10).until(ec.visibility_of(answer)).text
 
     def click_question_by_index(self, index):
+        """Находит вопрос по индексу (1-based) и возвращает текст соответствующего ответа."""
         questions = self.find_list_questions()
         question = questions[index - 1]
         return self.click_on_question(question)
 
     def click_order_button_top(self):
-        button = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(ORDER_BUTTON_TOP)
-        )
-        button.click()
+        """Нажимает верхнюю кнопку «Заказать», расположенную в шапке страницы."""
+        self._click(ORDER_BUTTON_TOP)
 
     def click_order_button_bottom(self):
+        """Прокручивает страницу в самый низ и нажимает нижнюю кнопку «Заказать»."""
         self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-        button = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(ORDER_BUTTON_BOTTOM)
-        )
-        self._scroll_to_center(self.driver, button)
-        button.click()
+        self._click(ORDER_BUTTON_BOTTOM)
 
     def click_scooter_logo(self):
-        logo = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(SCOOTER_LOGO)
-        )
-        self.driver.execute_script("arguments[0].click();", logo)
+        """Кликает на логотип «Самоката» для перехода на главную страницу."""
+        self._click_js(SCOOTER_LOGO)
 
     def click_yandex_logo(self):
+        """Кликает на логотип Яндекса и возвращает кортеж (handle основного окна, handle нового окна)."""
         main_window = self.driver.current_window_handle
-        logo = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(YANDEX_LOGO)
-        )
+        logo = self._find_clickable(YANDEX_LOGO)
         logo.click()
         WebDriverWait(self.driver, 5).until(
             lambda d: len(d.window_handles) > 1

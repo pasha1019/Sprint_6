@@ -1,15 +1,12 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as ec
-from selenium.common.exceptions import TimeoutException
 
 from locators.locators_order_page import (
     NEXT_BUTTON,
     ORDER_BUTTON,
     CONFIRM_YES_BUTTON,
-    CONFIRM_NO_BUTTON,
     SUCCESS_MODAL,
-    SUCCESS_HEADER,
     OVERLAY,
     METRO_INPUT,
     DATE_INPUT,
@@ -19,18 +16,14 @@ from locators.locators_order_page import (
     RENTAL_PERIOD_OPTION,
     COLOR_CHECKBOX,
 )
+from pages.base_page import BasePage
 
 
-class OrderPage:
-
-    def __init__(self, driver):
-        self.driver = driver
-
-    @staticmethod
-    def _scroll_to_center(driver, element):
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+class OrderPage(BasePage):
+    """Page object страницы оформления заказа самоката."""
 
     def _wait_for_overlay_to_disappear(self):
+        """Ожидает исчезновения фонового оверлея, если он перекрывает элементы формы."""
         try:
             overlay = WebDriverWait(self.driver, 3).until(
                 ec.presence_of_element_located(OVERLAY)
@@ -38,59 +31,40 @@ class OrderPage:
             WebDriverWait(self.driver, 5).until(
                 ec.invisibility_of_element(overlay)
             )
-        except TimeoutException:
+        except Exception:
             pass
 
     def _fill_input_by_placeholder(self, placeholder, value):
+        """Находит поле ввода по тексту placeholder и вводит указанное значение."""
         locator = (By.XPATH, INPUT_BY_PLACEHOLDER.format(placeholder=placeholder))
-        element = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(locator)
-        )
-        self._scroll_to_center(self.driver, element)
-        element.clear()
-        element.send_keys(value)
+        self._fill(locator, value)
 
     def _select_metro_station(self, station):
-        metro_input = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(METRO_INPUT)
-        )
-        self._scroll_to_center(self.driver, metro_input)
-        metro_input.click()
-        metro_input.clear()
-        metro_input.send_keys(station)
+        """Вводит название станции метро и выбирает первый вариант из выпадающего списка."""
+        self._fill(METRO_INPUT, station)
         option_locator = (By.XPATH, METRO_OPTION_BY_STATION.format(station=station))
-        option = WebDriverWait(self.driver, 5).until(
-            ec.element_to_be_clickable(option_locator)
-        )
-        option.click()
+        self._click(option_locator)
 
     def _select_date(self, date_value):
-        date_input = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(DATE_INPUT)
-        )
-        self._scroll_to_center(self.driver, date_input)
+        """Вводит дату в поле «Когда привезти самокат» и нажимает Enter для подтверждения."""
+        date_input = self._find_clickable(DATE_INPUT)
+        self._scroll_to_center(date_input)
         date_input.click()
         date_input.clear()
         date_input.send_keys(date_value)
         date_input.send_keys(u'\ue007')
 
     def _select_rental_period(self, period):
-        dropdown = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(RENTAL_PERIOD_DROPDOWN)
-        )
-        self._scroll_to_center(self.driver, dropdown)
-        dropdown.click()
+        """Открывает дропдаун срока аренды и выбирает указанный период (сутки, двое суток и т.д.)."""
+        self._click(RENTAL_PERIOD_DROPDOWN)
         option_locator = (By.XPATH, RENTAL_PERIOD_OPTION.format(period=period))
-        option = WebDriverWait(self.driver, 5).until(
-            ec.element_to_be_clickable(option_locator)
-        )
-        option.click()
+        self._click(option_locator)
 
     def _select_color(self, color):
+        """Отмечает чекбокс соответствующего цвета самоката, если он ещё не выбран."""
         checkbox_locator = (By.XPATH, COLOR_CHECKBOX.format(color=color))
-        self._scroll_to_center(
-            self.driver,
-            WebDriverWait(self.driver, 5).until(ec.presence_of_element_located(checkbox_locator)))
+        checkbox = WebDriverWait(self.driver, 5).until(ec.presence_of_element_located(checkbox_locator))
+        self._scroll_to_center(checkbox)
         color_element = WebDriverWait(self.driver, 10).until(
             ec.element_to_be_clickable(checkbox_locator)
         )
@@ -98,6 +72,7 @@ class OrderPage:
             color_element.click()
 
     def fill_step_1(self, name, surname, address, metro, phone):
+        """Заполняет шаг 1 формы заказа: имя, фамилия, адрес, станция метро, телефон."""
         self._wait_for_overlay_to_disappear()
         self._fill_input_by_placeholder('* Имя', name)
         self._fill_input_by_placeholder('* Фамилия', surname)
@@ -106,6 +81,7 @@ class OrderPage:
         self._fill_input_by_placeholder('* Телефон: на него позвонит курьер', phone)
 
     def fill_step_2(self, date, period, color, comment):
+        """Заполняет шаг 2 формы заказа: дата доставки, срок аренды, цвет самоката, комментарий."""
         self._wait_for_overlay_to_disappear()
         self._select_date(date)
         self._select_rental_period(period)
@@ -114,30 +90,22 @@ class OrderPage:
             self._fill_input_by_placeholder('Комментарий для курьера', comment)
 
     def click_next(self):
-        next_btn = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(NEXT_BUTTON)
-        )
-        self._scroll_to_center(self.driver, next_btn)
-        next_btn.click()
+        """Нажимает кнопку «Далее» для перехода ко второму шагу формы."""
+        self._click(NEXT_BUTTON)
 
     def click_order_button(self):
-        order_btn = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(ORDER_BUTTON)
-        )
-        self._scroll_to_center(self.driver, order_btn)
-        order_btn.click()
+        """Нажимает кнопку «Заказать» в форме заказа."""
+        self._click(ORDER_BUTTON)
 
     def confirm_order(self):
-        yes_btn = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(CONFIRM_YES_BUTTON)
-        )
-        yes_btn.click()
+        """Подтверждает заказ в модальном окне кнопкой «Да»."""
+        self._click(CONFIRM_YES_BUTTON)
 
     def wait_for_success_modal(self):
-        return WebDriverWait(self.driver, 10).until(
-            ec.visibility_of_element_located(SUCCESS_MODAL)
-        )
+        """Ожидает появления модального окна с сообщением об успешном заказе и возвращает его."""
+        return self._find_visible(SUCCESS_MODAL)
 
     def get_success_text(self):
+        """Возвращает текст модального окна, подтверждающего успешное создание заказа."""
         modal = self.wait_for_success_modal()
         return modal.text
