@@ -4,6 +4,7 @@ import pytest
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 from data.links import BASE_URL, YA_URL
+from data.static import ORDER_PARAMS
 from pages.main_page import MainPageScooter
 from pages.order_page import OrderPage
 
@@ -15,36 +16,7 @@ class TestOrderScooter:
     @allure.description('Проверка полного флоу с двух точек входа: верхняя и нижняя кнопка «Заказать» → '
                         'заполнить форму → подтвердить → проверить успешное создание → '
                         'логотип Самоката → логотип Яндекса')
-    @pytest.mark.parametrize("order_data,entry_point", [
-        (
-            {
-                'name': 'Иван',
-                'surname': 'Петров',
-                'address': 'ул. Ленина, д. 10',
-                'metro': 'Черкизовская',
-                'phone': '+79991234567',
-                'date': '20.06.2026',
-                'rental_period': 'сутки',
-                'color': 'чёрный жемчуг',
-                'comment': 'Позвонить за час'
-            },
-            'top'
-        ),
-        (
-            {
-                'name': 'Анна',
-                'surname': 'Смирнова',
-                'address': 'пр. Мира, д. 5, кв. 42',
-                'metro': 'Сокольники',
-                'phone': '+79997654321',
-                'date': '25.06.2026',
-                'rental_period': 'двое суток',
-                'color': 'серая безысходность',
-                'comment': ''
-            },
-            'bottom'
-        ),
-    ])
+    @pytest.mark.parametrize("order_data,entry_point", ORDER_PARAMS)
     def test_order_flow(self, driver, order_data, entry_point):
         """Параметризованный тест: заказ через топ/низ → форма → подтверждение → логотипы."""
         main_page = MainPageScooter(driver)
