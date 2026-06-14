@@ -1,0 +1,7 @@
+LABEL_IMPORTANT_QUESTION = ('xpath', "//div[contains(@class,'Home_SubHeader') and text()='Вопросы о важном']")
+ORDER_BUTTON_TOP = ('xpath', "//*[contains(@class,'Header_Nav')]//button[normalize-space()='Заказать']")
+ORDER_BUTTON_BOTTOM = ('xpath', "//*[contains(@class,'Home_FinishButton')]//button[normalize-space()='Заказать']")
+SCOOTER_LOGO = ('xpath', "//a[contains(@class,'Header_LogoScooter')]")
+YANDEX_LOGO = ('xpath', "//a[contains(@class,'Header_LogoYandex')]")
+COOKIE_CONSENT_BUTTON = ('xpath', "//button[text()='да все привыкли']")
+FAQ_LIST_QUESTIONS = ('xpath', "//div[contains(@class,'accordion__heading')]")
