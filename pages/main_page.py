@@ -73,8 +73,7 @@ class MainPageScooter(BasePage):
     def click_yandex_logo(self):
         """Кликает на логотип Яндекса и возвращает кортеж (handle основного окна, handle нового окна)."""
         main_window = self.driver.current_window_handle
-        logo = self._find_clickable(YANDEX_LOGO)
-        logo.click()
+        self._click_js(YANDEX_LOGO)
         WebDriverWait(self.driver, 5).until(
             lambda d: len(d.window_handles) > 1
         )
