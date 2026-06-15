@@ -84,7 +84,7 @@ class TestOrderScooter:
                 f'получен: {main_page.get_current_url()}'
             )
 
-    def _complete_order(self, driver, order_data, entry_point='top'):
+    def _complete_order(self, driver, order_data):
         main_page = MainPageScooter(driver)
         order_page = OrderPage(driver)
 
@@ -93,11 +93,8 @@ class TestOrderScooter:
         with allure.step('Открыть главную страницу и принять cookies'):
             main_page.open()
             main_page.accept_cookies()
-        with allure.step(f'Нажать кнопку «Заказать» ({entry_point})'):
-            if entry_point == 'top':
-                main_page.click_order_button_top()
-            else:
-                main_page.click_order_button_bottom()
+        with allure.step('Нажать кнопку «Заказать»'):
+            main_page.click_order_button_top()
         with allure.step('Дождаться загрузки страницы заказа и принять cookies'):
             order_page.wait_for_order_page()
             main_page.accept_cookies()
