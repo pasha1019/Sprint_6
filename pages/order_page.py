@@ -1,6 +1,4 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions as ec
+from selenium.common.exceptions import TimeoutException
 
 from locators.locators_order_page import (
     NEXT_BUTTON,
@@ -29,51 +27,36 @@ class OrderPage(BasePage):
     def _wait_for_overlay_to_disappear(self):
         """Ожидает исчезновения фонового оверлея, если он перекрывает элементы формы."""
         try:
-            overlay = WebDriverWait(self.driver, 3).until(
-                ec.presence_of_element_located(OVERLAY)
-            )
-            WebDriverWait(self.driver, 5).until(
-                ec.invisibility_of_element(overlay)
-            )
-        except Exception:
+            self._find_present(OVERLAY, timeout=3)
+            self._wait_for_invisibility_of(OVERLAY, timeout=5)
+        except TimeoutException:
             pass
 
     def _fill_input_by_placeholder(self, placeholder, value):
         """Находит поле ввода по тексту placeholder и вводит указанное значение."""
-        locator = (By.XPATH, INPUT_BY_PLACEHOLDER.format(placeholder=placeholder))
+        locator = self._format_locator(INPUT_BY_PLACEHOLDER, placeholder=placeholder)
         self._fill(locator, value)
 
     def _select_metro_station(self, station):
         """Вводит название станции метро и выбирает первый вариант из выпадающего списка."""
         self._fill(METRO_INPUT, station)
-        option_locator = (By.XPATH, METRO_OPTION_BY_STATION.format(station=station))
+        option_locator = self._format_locator(METRO_OPTION_BY_STATION, station=station)
         self._click(option_locator)
 
     def _select_date(self, date_value):
         """Вводит дату в поле «Когда привезти самокат» и нажимает Enter для подтверждения."""
-        date_input = self._find_clickable(DATE_INPUT)
-        self._scroll_to_center(date_input)
-        date_input.click()
-        date_input.clear()
-        date_input.send_keys(date_value)
-        date_input.send_keys(u'\ue007')
+        self._fill_and_submit(DATE_INPUT, date_value)
 
     def _select_rental_period(self, period):
         """Открывает дропдаун срока аренды и выбирает указанный период (сутки, двое суток и т.д.)."""
         self._click(RENTAL_PERIOD_DROPDOWN)
-        option_locator = (By.XPATH, RENTAL_PERIOD_OPTION.format(period=period))
+        option_locator = self._format_locator(RENTAL_PERIOD_OPTION, period=period)
         self._click(option_locator)
 
     def _select_color(self, color):
         """Отмечает чекбокс соответствующего цвета самоката, если он ещё не выбран."""
-        checkbox_locator = (By.XPATH, COLOR_CHECKBOX.format(color=color))
-        checkbox = WebDriverWait(self.driver, 5).until(ec.presence_of_element_located(checkbox_locator))
-        self._scroll_to_center(checkbox)
-        color_element = WebDriverWait(self.driver, 10).until(
-            ec.element_to_be_clickable(checkbox_locator)
-        )
-        if not color_element.is_selected():
-            color_element.click()
+        checkbox_locator = self._format_locator(COLOR_CHECKBOX, color=color)
+        self._ensure_checked(checkbox_locator)
 
     def fill_step_1(self, name, surname, address, metro, phone):
         """Заполняет шаг 1 формы заказа: имя, фамилия, адрес, станция метро, телефон."""
