@@ -19,8 +19,8 @@ class MainPageScooter(BasePage):
         self.wait_for_url(BASE_URL)
 
     def wait_for_main_page(self):
-        """Ожидает загрузки главной страницы (URL равен BASE_URL)."""
-        self.wait_for_url(BASE_URL)
+        """Ожидает загрузки главной страницы (URL равен BASE_URL) и возвращает его."""
+        return self.wait_for_url(BASE_URL)
 
     def scroll_to_faq_block(self):
         """Прокручивает страницу к заголовку блока «Вопросы о важном»."""

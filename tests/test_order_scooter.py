@@ -23,8 +23,7 @@ class TestOrderScooter:
         with allure.step('Нажать кнопку «Заказать» в шапке страницы'):
             main_page.click_order_button_top()
         with allure.step('Проверить, что открылась страница заказа'):
-            order_page.wait_for_order_page()
-            assert 'order' in main_page.get_current_url()
+            assert 'order' in order_page.wait_for_order_page()
 
     @allure.title('Открытие формы заказа через нижнюю кнопку «Заказать»')
     @allure.description('Проверка, что клик по нижней кнопке «Заказать» открывает страницу заказа')
@@ -40,8 +39,7 @@ class TestOrderScooter:
         with allure.step('Прокрутить страницу вниз и нажать кнопку «Заказать»'):
             main_page.click_order_button_bottom()
         with allure.step('Проверить, что открылась страница заказа'):
-            order_page.wait_for_order_page()
-            assert 'order' in main_page.get_current_url()
+            assert 'order' in order_page.wait_for_order_page()
 
     @allure.title('Оформление заказа — проверка сообщения об успехе')
     @allure.description('Заполнение всех полей формы, подтверждение заказа и проверка текста «Заказ оформлен»')
@@ -62,11 +60,9 @@ class TestOrderScooter:
             main_page, order_page = self._complete_order(driver, ORDER_PARAMS[0][0])
         with allure.step('Нажать на логотип «Самоката»'):
             main_page.click_scooter_logo()
-            main_page.wait_for_main_page()
         with allure.step('Проверить, что произошёл переход на главную страницу'):
-            assert main_page.get_current_url() == BASE_URL, (
-                f'После клика по логотипу Самоката ожидался URL {BASE_URL}, '
-                f'получен: {main_page.get_current_url()}'
+            assert main_page.wait_for_url(BASE_URL) == BASE_URL, (
+                f'После клика по логотипу Самоката ожидался URL {BASE_URL}'
             )
 
     @allure.title('Переход на ya.ru по логотипу Яндекса после заказа')
@@ -76,12 +72,11 @@ class TestOrderScooter:
             main_page, order_page = self._complete_order(driver, ORDER_PARAMS[0][0])
         with allure.step('Нажать на логотип Яндекса'):
             main_window, new_window = main_page.click_yandex_logo()
-        with allure.step('Переключиться на новое окно и проверить URL'):
+        with allure.step('Переключиться на новое окно'):
             main_page.switch_to_window(new_window)
-            main_page.wait_for_url_contains('ya.ru')
-            assert YA_URL in main_page.get_current_url(), (
-                f'После клика по логотипу Яндекса ожидался URL {YA_URL}, '
-                f'получен: {main_page.get_current_url()}'
+        with allure.step('Проверить URL нового окна'):
+            assert YA_URL in main_page.wait_for_url_contains('ya.ru'), (
+                f'После клика по логотипу Яндекса ожидался URL {YA_URL}'
             )
 
     def _complete_order(self, driver, order_data):

@@ -65,12 +65,14 @@ class BasePage:
         self.driver.close()
 
     def wait_for_url(self, url, timeout=10):
-        """Ожидает, когда текущий URL станет равен указанному."""
+        """Ожидает, когда текущий URL станет равен указанному, и возвращает его."""
         WebDriverWait(self.driver, timeout).until(ec.url_to_be(url))
+        return self.driver.current_url
 
     def wait_for_url_contains(self, text, timeout=10):
-        """Ожидает, когда текущий URL начнёт содержать указанный текст."""
+        """Ожидает, когда текущий URL начнёт содержать указанный текст, и возвращает его."""
         WebDriverWait(self.driver, timeout).until(ec.url_contains(text))
+        return self.driver.current_url
 
     def accept_cookies(self, timeout=5):
         """Нажимает кнопку «да все привыкли» для принятия cookies, если баннер виден."""
