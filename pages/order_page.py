@@ -1,5 +1,6 @@
 from selenium.common.exceptions import TimeoutException
 
+from data.static import USER_AGENT
 from locators.locators_order_page import (
     NEXT_BUTTON,
     ORDER_BUTTON,
@@ -15,6 +16,7 @@ from locators.locators_order_page import (
     COLOR_CHECKBOX,
 )
 from pages.base_page import BasePage
+from pages.main_page import MainPageScooter
 
 
 class OrderPage(BasePage):
@@ -96,3 +98,32 @@ class OrderPage(BasePage):
         """Возвращает текст модального окна, подтверждающего успешное создание заказа."""
         modal = self.wait_for_success_modal()
         return modal.text
+
+    def complete_order(self, driver, order_data):
+        """Полный цикл оформления заказа: создаёт MainPageScooter, открывает главную, заполняет форму, подтверждает.
+        Возвращает кортеж (main_page, self)."""
+        main_page = MainPageScooter(driver)
+        main_page.set_user_agent(USER_AGENT)
+        main_page.open()
+        main_page.accept_cookies()
+        main_page.click_order_button_top()
+        self.wait_for_order_page()
+        main_page.accept_cookies()
+        self.fill_step_1(
+            name=order_data['name'],
+            surname=order_data['surname'],
+            address=order_data['address'],
+            metro=order_data['metro'],
+            phone=order_data['phone']
+        )
+        self.click_next()
+        self.fill_step_2(
+            date=order_data['date'],
+            period=order_data['rental_period'],
+            color=order_data['color'],
+            comment=order_data['comment']
+        )
+        self.click_order_button()
+        self.confirm_order()
+        self.wait_for_success_modal()
+        return main_page, self
