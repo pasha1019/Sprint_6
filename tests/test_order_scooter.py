@@ -1,0 +1,82 @@
+import allure
+import pytest
+
+from data.links import BASE_URL, YA_URL
+from data.static import ORDER_PARAMS, USER_AGENT
+from pages.main_page import MainPageScooter
+from pages.order_page import OrderPage
+
+
+class TestOrderScooter:
+
+    @allure.title('Открытие формы заказа через верхнюю кнопку «Заказать»')
+    @allure.description('Проверка, что клик по верхней кнопке «Заказать» открывает страницу заказа')
+    def test_open_order_form_top(self, driver):
+        main_page = MainPageScooter(driver)
+        order_page = OrderPage(driver)
+
+        with allure.step('Установить User-Agent'):
+            main_page.set_user_agent(USER_AGENT)
+        with allure.step('Открыть главную страницу и принять cookies'):
+            main_page.open()
+            main_page.accept_cookies()
+        with allure.step('Нажать кнопку «Заказать» в шапке страницы'):
+            main_page.click_order_button_top()
+        with allure.step('Проверить, что открылась страница заказа'):
+            assert 'order' in order_page.wait_for_order_page()
+
+    @allure.title('Открытие формы заказа через нижнюю кнопку «Заказать»')
+    @allure.description('Проверка, что клик по нижней кнопке «Заказать» открывает страницу заказа')
+    def test_open_order_form_bottom(self, driver):
+        main_page = MainPageScooter(driver)
+        order_page = OrderPage(driver)
+
+        with allure.step('Установить User-Agent'):
+            main_page.set_user_agent(USER_AGENT)
+        with allure.step('Открыть главную страницу и принять cookies'):
+            main_page.open()
+            main_page.accept_cookies()
+        with allure.step('Прокрутить страницу вниз и нажать кнопку «Заказать»'):
+            main_page.click_order_button_bottom()
+        with allure.step('Проверить, что открылась страница заказа'):
+            assert 'order' in order_page.wait_for_order_page()
+
+    @allure.title('Оформление заказа — проверка сообщения об успехе')
+    @allure.description('Заполнение всех полей формы, подтверждение заказа и проверка текста «Заказ оформлен»')
+    @pytest.mark.parametrize("order_data", [p[0] for p in ORDER_PARAMS])
+    def test_successful_order(self, driver, order_data):
+        order_page = OrderPage(driver)
+        with allure.step('Оформить заказ'):
+            main_page, order_page = order_page.complete_order(driver, order_data)
+        with allure.step('Проверить сообщение об успешном создании заказа'):
+            assert 'Заказ оформлен' in order_page.get_success_text(), (
+                'Ожидался текст "Заказ оформлен"'
+            )
+
+    @allure.title('Переход на главную страницу по логотипу Самоката после заказа')
+    @allure.description('После оформления заказа клик по логотипу «Самоката» возвращает на главную страницу')
+    def test_scooter_logo_after_order(self, driver):
+        order_page = OrderPage(driver)
+        with allure.step('Оформить заказ'):
+            main_page, order_page = order_page.complete_order(driver, ORDER_PARAMS[0][0])
+        with allure.step('Нажать на логотип «Самоката»'):
+            main_page.click_scooter_logo()
+        with allure.step('Проверить, что произошёл переход на главную страницу'):
+            assert main_page.wait_for_url(BASE_URL) == BASE_URL, (
+                f'После клика по логотипу Самоката ожидался URL {BASE_URL}'
+            )
+
+    @allure.title('Переход на ya.ru по логотипу Яндекса после заказа')
+    @allure.description('После оформления заказа клик по логотипу Яндекса открывает ya.ru в новом окне')
+    def test_yandex_logo_after_order(self, driver):
+        order_page = OrderPage(driver)
+        with allure.step('Оформить заказ'):
+            main_page, order_page = order_page.complete_order(driver, ORDER_PARAMS[0][0])
+        with allure.step('Нажать на логотип Яндекса'):
+            main_window, new_window = main_page.click_yandex_logo()
+        with allure.step('Переключиться на новое окно'):
+            main_page.switch_to_window(new_window)
+        with allure.step('Проверить URL нового окна'):
+            assert YA_URL in main_page.wait_for_url_contains('ya.ru'), (
+                f'После клика по логотипу Яндекса ожидался URL {YA_URL}'
+            )
